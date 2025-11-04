@@ -1,0 +1,495 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>MicroPupil — DO UZUPEŁNIENIA</title>
+<meta name="description" content="DO UZUPEŁNIENIA" />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --muted:#a6bfa6;
+  --accent1:#00c46a;
+  --accent2:#4ce58a;
+  --glass: rgba(255,255,255,0.03);
+  --accent-glow: 0 0 28px rgba(0,196,106,0.16);
+  --radius:18px;
+  --maxw:1200px;
+  --card-gradient: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+  --transition: 0.35s cubic-bezier(.2,.9,.2,1);
+  --toast-bg: rgba(3,30,12,0.9);
+}
+*{box-sizing:border-box;-webkit-font-smoothing:antialiased;scroll-behavior:smooth}
+html,body{height:100%;margin:0;color:#e9f1eb;font-family:Inter,system-ui,Arial,sans-serif;}
+a{color:inherit}
+
+/* 🌿 Zielone tło */
+body{
+  background: radial-gradient(1200px 600px at 8% 10%, rgba(0,196,106,0.18), transparent 25%),
+              radial-gradient(900px 400px at 92% 80%, rgba(76,229,138,0.12), transparent 20%),
+              linear-gradient(180deg, rgba(10,20,12,1), rgba(5,10,7,1));
+  background-attachment: fixed;
+  overflow-x: hidden;
+}
+
+/* Canvas gwiazdek */
+#bgCanvas {
+  position: fixed; inset: 0;
+  width: 100%; height: 100%;
+  z-index: 0; pointer-events: none;
+  background: transparent;
+}
+
+/* Layout */
+.wrap{max-width:var(--maxw);margin:36px auto;padding:18px;position:relative;z-index:1;}
+header{display:flex;align-items:center;justify-content:space-between;gap:14px;position:sticky;top:14px;z-index:1000;padding:12px 16px;border-radius:14px;background:rgba(10,12,10,0.3);backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,0.03);transition:backdrop-filter .3s, transform .25s, opacity .4s ease;}
+header.shrink{transform:translateY(-6px) scale(.999);opacity:0.8;}
+
+.brand{display:flex;align-items:center;gap:12px;cursor:pointer}
+.logo{width:56px;height:56px;border-radius:12px;overflow:hidden;background:linear-gradient(135deg,var(--accent2),var(--accent1));box-shadow:var(--accent-glow);display:flex;align-items:center;justify-content:center}
+.logo img{width:100%;height:100%;object-fit:cover;display:block}
+.brand-text h1{margin:0;font-size:16px}
+.brand-text p{margin:0;font-size:12px;color:var(--muted)}
+
+.navGroup{display:flex;align-items:center;gap:10px}
+nav{display:flex;gap:12px;align-items:center}
+nav a{color:var(--muted);text-decoration:none;font-weight:600;padding:8px 12px;border-radius:10px;position:relative;overflow:visible;transition:color .25s;}
+nav a::after{content:"";position:absolute;left:6px;right:6px;bottom:-8px;height:3px;background:linear-gradient(270deg,var(--accent1),var(--accent2));background-size:200% 100%;border-radius:6px;transform:scaleX(0);transform-origin:left;transition:transform .28s cubic-bezier(.2,.9,.2,1), opacity .25s;}
+nav a:hover{color:#fff}
+nav a:hover::after{transform:scaleX(1);opacity:1;animation:moveGrad 1.8s linear infinite}
+@keyframes moveGrad{from{background-position:0% 0%}to{background-position:200% 0%}}
+
+.header-cta{padding:10px 16px;border-radius:999px;font-weight:700;border:none;cursor:pointer;background:linear-gradient(90deg,var(--accent1),var(--accent2));color:#fff;box-shadow:0 6px 30px rgba(0,196,106,0.12)}
+.header-cta:active{transform:translateY(1px)}
+
+.hero{display:grid;grid-template-columns:1fr 460px;gap:34px;align-items:center;margin-top:34px;padding:10px;transition:opacity 0.8s ease;}
+.hero.fade-out{opacity:0;}
+.hero-left{position:relative;z-index:2;transition:transform .2s}
+.badge{display:inline-block;padding:6px 10px;border-radius:999px;background:rgba(0,196,106,0.08);color:var(--accent1);font-weight:700;font-size:13px;margin-bottom:14px}
+h2{font-size:48px;line-height:1.02;margin:0 0 16px 0}
+.accent{text-decoration:none;background:linear-gradient(90deg,var(--accent1),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent;position:relative}
+.accent::after{content:"";position:absolute;left:0;right:0;bottom:-8px;height:6px;border-radius:6px;background:linear-gradient(90deg, rgba(0,196,106,0.18), rgba(76,229,138,0.14));transform:scaleX(0);transform-origin:left;transition:transform .45s;opacity:0.95;}
+.accent:hover::after{transform:scaleX(1)}
+p.lead{color:var(--muted);max-width:70%;margin:0 0 20px 0}
+
+.hero-ctas{display:flex;gap:12px;align-items:center;margin-top:10px;flex-wrap:wrap}
+.cta-btn{padding:12px 18px;border-radius:999px;font-weight:700;border:none;cursor:pointer;background:linear-gradient(90deg,var(--accent1),var(--accent2));color:#fff;box-shadow:0 0 18px rgba(0,196,106,0.18);transition:transform .18s}
+.cta-btn.ghost{background:transparent;border:1px solid rgba(255,255,255,0.04);color:var(--muted);box-shadow:none}
+.cta-btn:hover{transform:translateY(-3px)}
+
+.card{background:var(--card-gradient);padding:20px;border-radius:var(--radius);border:1px solid rgba(255,255,255,0.03);box-shadow:var(--accent-glow);backdrop-filter:blur(6px);transition:transform var(--transition), box-shadow var(--transition)}
+.card:hover{transform:translateY(-6px);box-shadow:0 0 28px rgba(0,196,106,0.18)}
+
+section{margin-top:46px;opacity:0;transform:translateY(20px);transition:all .7s cubic-bezier(.2,.9,.2,1)}
+section.visible{opacity:1;transform:translateY(0)}
+
+/* ✨ podświetlenie sekcji lub karty */
+section.highlighted, #interestCard.highlighted {
+  box-shadow: 0 0 50px rgba(0,255,128,0.35), inset 0 0 25px rgba(0,255,128,0.25);
+  transform: scale(1.03);
+  transition: all 0.6s ease;
+  border-radius: 18px;
+  animation: pulse 1.2s ease;
+}
+@keyframes pulse {
+  0% { transform: scale(1.02); }
+  50% { transform: scale(1.05); }
+  100% { transform: scale(1.02); }
+}
+
+.features{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:18px}
+.feature{background:linear-gradient(180deg,rgba(255,255,255,0.015),rgba(255,255,255,0.01));border-radius:14px;padding:14px;border:1px solid rgba(255,255,255,0.02);cursor:pointer;transition:transform .25s, box-shadow .25s;display:flex;flex-direction:column;gap:8px}
+.feature:hover{transform:translateY(-6px);box-shadow:0 14px 40px rgba(0,0,0,0.45)}
+.feature h4{margin:0}
+.feature .summary{color:var(--muted);font-size:14px}
+.feature .more{color:var(--muted);font-size:13px;max-height:0;overflow:hidden;opacity:0;transition:max-height .45s cubic-bezier(.2,.9,.2,1), opacity .35s}
+.feature.open .more{max-height:220px;opacity:1;padding-top:6px}
+
+.banner-space{margin-top:60px;height:160px;border-radius:14px;border:2px dashed rgba(255,255,255,0.06);display:flex;align-items:center;justify-content:center;color:var(--muted);font-weight:700}
+
+@media (max-width:980px){.hero{grid-template-columns:1fr;gap:18px}p.lead{max-width:100%}.features{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:560px){header{padding:10px}.logo{width:48px;height:48px}h2{font-size:30px}.features{grid-template-columns:1fr}}
+footer{margin-top:46px;color:var(--muted);text-align:center;font-size:13px;padding-bottom:28px}
+
+/* Toast */
+#toast {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%) translateY(30px);
+  bottom: 28px;
+  background: var(--toast-bg);
+  color: #eaffef;
+  padding: 12px 18px;
+  border-radius: 12px;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+  z-index: 2000;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: all .36s cubic-bezier(.2,.9,.2,1);
+}
+#toast.show{
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+  pointer-events: auto;
+}
+#toast .count-badge {
+  background: linear-gradient(90deg,var(--accent1),var(--accent2));
+  color: white;
+  font-weight:800;
+  padding:6px 10px;
+  border-radius:999px;
+  font-size:14px;
+  box-shadow: 0 6px 20px rgba(0,196,106,0.12);
+}
+
+/* Disabled button style */
+.cta-btn[disabled]{
+  opacity:0.6;
+  cursor:not-allowed;
+  filter:grayscale(.2);
+}
+.admin-btn{margin-top:12px;padding:6px 10px;border-radius:8px;border:none;background:#222;color:#fff;cursor:pointer;font-size:12px;}
+</style>
+</head>
+
+<body>
+<canvas id="bgCanvas" aria-hidden="true"></canvas>
+<div class="wrap">
+  <header id="siteHeader">
+    <div class="brand" id="homeBtn" title="Przejdź do góry">
+      <div class="logo"><img src="logo.png" alt="MicroPupil logo"></div>
+      <div class="brand-text"><h1>MicroPupil</h1><p>DO UZUPEŁNIENIA</p></div>
+    </div>
+    <div class="navGroup">
+      <nav id="topNav">
+        <a href="#about" class="nav-link">O produkcie</a>
+        <a href="#kontakt" class="nav-link">Kontakt</a>
+      </nav>
+      <button class="header-cta" id="interestBtn" aria-label="Jestem zainteresowany">Jestem zainteresowany/a</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" id="heroSection">
+      <div class="hero-left">
+        <div class="badge">Nowość</div>
+        <h2>MicroPupil — <span class="accent">DO UZUPEŁNIENIA</span></h2>
+        <p class="lead">DO UZUPEŁNIENIA</p>
+        <div class="hero-ctas" role="group" aria-label="Akcje">
+          <button class="cta-btn" id="interestHeroBtn">Jestem zainteresowany/a</button>
+          <a class="cta-btn ghost" href="#kontakt">Kontakt</a>
+        </div>
+        <div class="kpis" style="display:flex;gap:12px;margin-top:22px">
+          <div class="card" style="padding:10px 14px;min-width:120px;text-align:center">
+            <div style="font-weight:800;font-size:16px">DO UZUPEŁNIENIA</div>
+            <div style="color:var(--muted);font-size:13px">DO UZUPEŁNIENIA</div>
+          </div>
+          <div class="card" style="padding:10px 14px;min-width:120px;text-align:center">
+            <div style="font-weight:800;font-size:16px">DO UZUPEŁNIENIA</div>
+            <div style="color:var(--muted);font-size:13px">DO UZUPEŁNIENIA</div>
+          </div>
+        </div>
+      </div>
+      <aside class="card" id="interestCard" role="region" aria-labelledby="interestTitle">
+        <h3 id="interestTitle">DO UZUPEŁNIENIA</h3>
+        <p style="color:var(--muted);margin-top:6px;margin-bottom:12px">DO UZUPEŁNIENIA</p>
+        <div id="interestCountArea" style="color:var(--muted);font-size:14px;margin-bottom:12px">Zainteresowanych: <strong id="interestCount">0</strong></div>
+        <button class="cta-btn ghost" id="interestActionBtn" style="margin-top:12px;width:100%">DO UZUPEŁNIENIA</button>
+      </aside>
+    </section>
+
+    <section id="about" aria-labelledby="aboutTitle">
+      <div class="card">
+        <h3 id="aboutTitle">O produkcie</h3>
+        <p class="muted" style="margin-top:6px">DO UZUPEŁNIENIA</p>
+        <div class="features" style="margin-top:18px">
+          <div class="feature" tabindex="0" role="button" aria-expanded="false">
+            <h4>DO UZUPEŁNIENIA</h4>
+            <div class="summary">DO UZUPEŁNIENIA</div>
+            <div class="more">DO UZUPEŁNIENIA</div>
+          </div>
+          <div class="feature" tabindex="0" role="button" aria-expanded="false">
+            <h4>DO UZUPEŁNIENIA</h4>
+            <div class="summary">DO UZUPEŁNIENIA</div>
+            <div class="more">DO UZUPEŁNIENIA</div>
+          </div>
+          <div class="feature" tabindex="0" role="button" aria-expanded="false">
+            <h4>DO UZUPEŁNIENIA</h4>
+            <div class="summary">DO UZUPEŁNIENIA</div>
+            <div class="more">DO UZUPEŁNIENIA</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="kontakt" aria-labelledby="kontaktTitle">
+      <div class="card">
+        <h3 id="kontaktTitle">Kontakt</h3>
+        <p style="color:var(--muted)">DO UZUPEŁNIENIA</p>
+      </div>
+    </section>
+
+    <div class="banner-space">DO UZUPEŁNIENIA</div>
+    <footer>© 2025 MicroPupil. Wszystkie prawa zastrzeżone.</footer>
+  </main>
+</div>
+
+<!-- Toast -->
+<div id="toast" role="status" aria-live="polite">
+  <div class="count-badge" id="toastCount">0</div>
+  <div id="toastMsg">Jesteś X zainteresowaną osobą</div>
+</div>
+
+<!-- Firebase Realtime DB (compat) -->
+<script src="https://www.gstatic.com/firebasejs/11.0.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/11.0.1/firebase-database-compat.js"></script>
+
+<script>
+/* ---------------------------
+   KONFIGURACJA FIREBASE
+   (WKLEIŁEM DANE, które podałeś)
+   Jeśli Twój Realtime DB ma inny databaseURL - zamień tę wartość na tę z konsoli.
+   --------------------------- */
+const firebaseConfig = {
+  apiKey: "AIzaSyDhRiepJFIqMn7wEte2MJ4PCNeuz5fvwBw",
+  authDomain: "micropupil-3c039.firebaseapp.com",
+  databaseURL: "https://micropupil-3c039-default-rtdb.firebaseio.com",
+  projectId: "micropupil-3c039",
+  storageBucket: "micropupil-3c039.firebasestorage.app",
+  messagingSenderId: "277016447025",
+  appId: "1:277016447025:web:b8392da49524fc1db2ad10",
+  measurementId: "G-8BVF88ESWE"
+};
+
+firebase.initializeApp(firebaseConfig);
+const db = firebase.database();
+const countRef = db.ref('interestCount');
+
+/* Elements */
+const interestCountEl = document.getElementById('interestCount');
+const interestBtns = [ document.getElementById('interestBtn'), document.getElementById('interestHeroBtn') ];
+const interestActionBtn = document.getElementById('interestActionBtn');
+const interestCard = document.getElementById('interestCard');
+const toast = document.getElementById('toast');
+const toastMsg = document.getElementById('toastMsg');
+const toastCount = document.getElementById('toastCount');
+
+/* Toast helper */
+let toastTimer = null;
+function showToast(message, countVal){
+  if(toastTimer){ clearTimeout(toastTimer); toastTimer = null; }
+  toastMsg.textContent = message;
+  if(typeof countVal !== 'undefined'){
+    toastCount.textContent = String(countVal);
+    toastCount.style.display = 'inline-flex';
+  } else {
+    toastCount.style.display = 'none';
+  }
+  toast.classList.add('show');
+  toastTimer = setTimeout(()=>{ toast.classList.remove('show'); toastTimer=null; }, 4500);
+}
+
+/* Highlight helper (longer highlight) */
+let highlightTimer = null;
+function highlightInterestCard(duration = 15000){
+  if(highlightTimer){ clearTimeout(highlightTimer); highlightTimer = null; }
+  interestCard.classList.add('highlighted');
+  highlightTimer = setTimeout(()=>{ interestCard.classList.remove('highlighted'); highlightTimer = null; }, duration);
+  interestCard.scrollIntoView({behavior:'smooth', block:'center'});
+}
+
+/* localStorage key to prevent repeat clicks from same browser */
+const CLICKED_KEY = 'micropupil_interest_clicked';
+
+/* Real-time listener: update UI when DB changes */
+countRef.on('value', (snap) => {
+  const val = snap.exists() ? snap.val() : 0;
+  interestCountEl.textContent = val;
+  toastCount.textContent = val;
+});
+
+/* Utility */
+function alreadyClicked(){
+  return localStorage.getItem(CLICKED_KEY) === 'true';
+}
+function setClickedFlag(){
+  localStorage.setItem(CLICKED_KEY, 'true');
+}
+
+/* Bind header/hero buttons: highlight card (no navigation) */
+interestBtns.forEach(btn=>{
+  if(!btn) return;
+  btn.addEventListener('click', e=>{
+    e.preventDefault();
+    highlightInterestCard(8000);
+    if(alreadyClicked()){
+      // show current count in toast
+      countRef.once('value').then(snap=>{
+        const c = snap.exists() ? snap.val() : 0;
+        showToast('Już wyraziłeś zainteresowanie — jesteś', c);
+      });
+    } else {
+      countRef.once('value').then(snap=>{
+        const c = snap.exists() ? snap.val() : 0;
+        showToast('Kliknij przycisk w tej karcie, aby wyrazić zainteresowanie.', c);
+      });
+    }
+  });
+});
+
+/* Action button in the card: increment using transaction */
+interestActionBtn.addEventListener('click', e=>{
+  e.preventDefault();
+  highlightInterestCard(15000);
+
+  if(alreadyClicked()){
+    countRef.once('value').then(snap=>{
+      const c = snap.exists() ? snap.val() : 0;
+      showToast('Już wyraziłeś zainteresowanie — jesteś', c);
+    });
+    return;
+  }
+
+  // transaction (atomic increment)
+  countRef.transaction(current => {
+    return (current || 0) + 1;
+  }, (err, committed, snapshot) => {
+    if(err){
+      console.error('Transaction failed:', err);
+      showToast('Wystąpił błąd. Spróbuj ponownie.');
+      return;
+    }
+    if(!committed){
+      showToast('Nie udało się zaktualizować licznika.');
+      return;
+    }
+    const newCount = snapshot.exists() ? snapshot.val() : 0;
+    // set local flag so this browser can't click again
+    setClickedFlag();
+    interestActionBtn.disabled = true;
+    interestActionBtn.textContent = 'Już zgłoszono zainteresowanie';
+    showToast('Dziękujemy — jesteś', newCount);
+  });
+});
+
+/* On load: set UI depending on local flag */
+window.addEventListener('DOMContentLoaded', ()=>{
+  if(localStorage.getItem(CLICKED_KEY) === 'true'){
+    interestActionBtn.disabled = true;
+    interestActionBtn.textContent = 'Już zgłoszono zainteresowanie';
+    // show a short toast with current count
+    countRef.once('value').then(snap=>{
+      const c = snap.exists() ? snap.val() : 0;
+      showToast('Już wyraziłeś zainteresowanie — jesteś', c);
+    });
+  }
+});
+
+/* Admin reset button (visible with ?admin=1) */
+(function adminResetSetup(){
+  const resetBtn = document.createElement('button');
+  resetBtn.className = 'admin-btn';
+  resetBtn.textContent = '🔁 Resetuj licznik';
+  resetBtn.style.display = 'none';
+  document.getElementById('interestCard').appendChild(resetBtn);
+  if(new URLSearchParams(window.location.search).get('admin') === '1'){
+    resetBtn.style.display = 'block';
+    resetBtn.addEventListener('click', ()=>{
+      if(confirm('Na pewno zresetować licznik do 0?')){
+        countRef.set(0).then(()=> showToast('Licznik zresetowany', 0)).catch(err=> showToast('Błąd resetu'));
+      }
+    });
+  }
+})();
+
+/* ---------------------------
+   Gwiazdki tła (unchanged)
+   --------------------------- */
+const canvas=document.getElementById('bgCanvas');
+const ctx=canvas.getContext('2d');
+let stars=[];
+function resizeCanvas(){
+  canvas.width=window.innerWidth;
+  canvas.height=window.innerHeight;
+  stars=Array.from({length:120},()=>({ x:Math.random()*canvas.width, y:Math.random()*canvas.height, r:Math.random()*1.2, o:Math.random() }));
+}
+resizeCanvas();
+window.addEventListener('resize',resizeCanvas);
+function drawStars(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  ctx.fillStyle="#fff";
+  stars.forEach(s=>{
+    ctx.globalAlpha=s.o;
+    ctx.beginPath();
+    ctx.arc(s.x,s.y,s.r,0,Math.PI*2);
+    ctx.fill();
+    s.y+=0.05;
+    if(s.y>canvas.height){ s.y=0; s.x=Math.random()*canvas.width; }
+  });
+  requestAnimationFrame(drawStars);
+}
+drawStars();
+
+/* ---------------------------
+   Intersection observer + features + menu highlight
+   --------------------------- */
+/* Sections: entrance animation */
+const observer=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{ if(e.isIntersecting){e.target.classList.add('visible');} });
+},{threshold:.2});
+document.querySelectorAll('section').forEach(s=>observer.observe(s));
+
+/* Header shrink on scroll */
+const siteHeader=document.getElementById('siteHeader');
+window.addEventListener('scroll',()=>{
+  const y=window.scrollY;
+  if(y>600){siteHeader.classList.add('shrink');}else{siteHeader.classList.remove('shrink');}
+  const hero=document.getElementById('heroSection');
+  if(y>220){hero.classList.add('fade-out');}else{hero.classList.remove('fade-out');}
+});
+
+/* features toggle */
+document.querySelectorAll('.feature').forEach(f=>{
+  f.addEventListener('click',()=>{
+    f.classList.toggle('open');
+    const expanded=f.classList.contains('open');
+    f.setAttribute('aria-expanded',expanded);
+  });
+});
+
+/* menu links highlight: for "#kontakt" highlight interestCard (no scrolling),
+   for others (like #about) scroll and highlight that section */
+document.querySelectorAll('nav a').forEach(link=>{
+  link.addEventListener('click', e=>{
+    e.preventDefault();
+    const href = link.getAttribute('href') || '';
+    const id = href.replace('#','');
+    if(id === 'kontakt'){
+      // don't scroll to contact; highlight the interest card region instead
+      highlightInterestCard(8000);
+      // show a prompt
+      countRef.once('value').then(snap=>{
+        const c = snap.exists() ? snap.val() : 0;
+        showToast('Sekcja z przyciskiem podświetlona. Kliknij, aby wyrazić zainteresowanie.', c);
+      });
+      return;
+    }
+    const section=document.getElementById(id);
+    if(section){
+      section.scrollIntoView({behavior:'smooth', block:'center'});
+      section.classList.add('highlighted');
+      setTimeout(()=>section.classList.remove('highlighted'),1500);
+    }
+  });
+});
+
+/* Home click scroll top */
+document.getElementById('homeBtn').addEventListener('click', ()=>{
+  window.scrollTo({top:0, behavior:'smooth'});
+});
+</script>
+</body>
+</html>
